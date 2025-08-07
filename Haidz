@@ -1,0 +1,83 @@
+-- Haidz Fly GUI (Fly mượt theo hướng camera)
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UIS = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+local hrp = char:WaitForChild("HumanoidRootPart")
+
+-- GUI
+local gui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+gui.Name = "HaidzFlyGui"
+
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0, 200, 0, 110)
+frame.Position = UDim2.new(0, 20, 0.3, 0)
+frame.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+frame.BorderSizePixel = 0
+
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1,0,0,30)
+title.Text = "Haidz Fly GUI"
+title.TextColor3 = Color3.new(1,1,1)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 20
+title.BackgroundTransparency = 1
+
+local flyBtn = Instance.new("TextButton", frame)
+flyBtn.Size = UDim2.new(1,-10,0,30)
+flyBtn.Position = UDim2.new(0,5,0,35)
+flyBtn.Text = "Toggle Fly"
+flyBtn.BackgroundColor3 = Color3.fromRGB(255,100,100)
+flyBtn.TextColor3 = Color3.new(1,1,1)
+flyBtn.Font = Enum.Font.Gotham
+flyBtn.TextSize = 16
+
+local speedBox = Instance.new("TextBox", frame)
+speedBox.Size = UDim2.new(1,-10,0,25)
+speedBox.Position = UDim2.new(0,5,0,75)
+speedBox.PlaceholderText = "Speed"
+speedBox.Text = "50"
+speedBox.BackgroundColor3 = Color3.fromRGB(255,255,255)
+speedBox.TextColor3 = Color3.new(0,0,0)
+speedBox.Font = Enum.Font.Gotham
+speedBox.TextSize = 16
+
+-- Fly Logic
+local flying = false
+local bodyGyro = Instance.new("BodyGyro", hrp)
+bodyGyro.P = 9e4
+bodyGyro.MaxTorque = Vector3.new(9e9,9e9,9e9)
+
+local bodyVelocity = Instance.new("BodyVelocity", hrp)
+bodyVelocity.MaxForce = Vector3.new(9e9,9e9,9e9)
+bodyVelocity.P = 1250
+bodyVelocity.Velocity = Vector3.zero
+
+local function startFly()
+    flying = true
+    flyBtn.Text = "Stop Flying"
+    RunService:BindToRenderStep("HaidzFly", Enum.RenderPriority.Character.Value, function()
+        local cam = workspace.CurrentCamera
+        local direction = cam.CFrame.LookVector
+        local speed = tonumber(speedBox.Text) or 50
+        bodyGyro.CFrame = cam.CFrame
+        bodyVelocity.Velocity = direction * speed
+    end)
+end
+
+local function stopFly()
+    flying = false
+    flyBtn.Text = "Toggle Fly"
+    bodyVelocity.Velocity = Vector3.zero
+    RunService:UnbindFromRenderStep("HaidzFly")
+end
+
+flyBtn.MouseButton1Click:Connect(function()
+    if flying then
+        stopFly()
+    else
+        startFly()
+    end
+end)
